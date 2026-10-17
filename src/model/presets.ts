@@ -24,10 +24,9 @@ export const BUILTIN_PRESETS: readonly FurniturePreset[] = [
   p('my-side-table', '사이드 테이블', 'bookshelf', 39, 30, 67, '#ddd6c3', MY_GROUP),
   p('my-metal-shelf', '수납 선반 (검정)', 'metalShelf', 85, 55, 110, '#2b2b2b', MY_GROUP),
   p('my-water-server', '워터서버', 'waterServer', 27.1, 37, 116.2, '#f4f4f2', MY_GROUP),
-  // 샤프 SJ-GD14D (137L) 48×60×112.5 위에 히타치 전자레인지 48.6×41.2×29.6
-  p('my-fridge-microwave', '냉장고 + 전자레인지', 'fridgeMicrowave', 48.6, 60, 142.1, '#f4f4f2', MY_GROUP),
-  p('my-fridge', '냉장고 (SJ-GD14D)', 'fridge', 48, 60, 112.5, '#f4f4f2', MY_GROUP),
+  // 냉장고(+전자레인지)는 집 구조의 붙박이 설비라 목록에는 두지 않는다
   p('my-microwave', '전자레인지', 'microwave', 48.6, 41.2, 29.6, '#f4f4f2', MY_GROUP),
+  p('my-plastic-drawers', '3단 플라스틱 서랍 (우드 상판)', 'plasticDrawers', 54.5, 39.1, 59.2, '#f6f6f4', MY_GROUP),
 
   // 분위기 소품과 작은 가구 (우드 톤)
   p('rug-m', '러그 (120×160)', 'rug', 120, 160, 1, '#cdb89c', DECOR_GROUP),
@@ -76,6 +75,7 @@ export const SHAPE_LABELS: Record<ShapeKind, string> = {
   plant: '화분',
   floorLamp: '플로어 스탠드',
   tv: 'TV',
+  plasticDrawers: '플라스틱 서랍',
 };
 
 export function furnitureFromPreset(

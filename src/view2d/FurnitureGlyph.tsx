@@ -66,6 +66,7 @@ export function FurnitureGlyph({ f, fill, stroke, strokeWidth }: Props) {
     case 'waterServer':
     case 'microwave':
     case 'fridgeMicrowave':
+    case 'plasticDrawers':
       // 정면 쪽에 선을 그어 앞뒤를 구분
       return (
         <>

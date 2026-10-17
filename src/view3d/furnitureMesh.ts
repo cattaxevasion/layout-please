@@ -59,8 +59,17 @@ const SHADE = new THREE.MeshStandardMaterial({
   roughness: 0.9,
   side: THREE.DoubleSide,
 });
+const WOOD = new THREE.MeshStandardMaterial({ color: '#c49c6c', roughness: 0.7 });
+/** 반투명 플라스틱 (서랍 몸통) */
+const CLEAR = new THREE.MeshStandardMaterial({
+  color: '#e6edf1',
+  roughness: 0.25,
+  transparent: true,
+  opacity: 0.45,
+  depthWrite: false,
+});
 /** 여러 가구가 같이 쓰는 재질. 가구마다 복제해서 쓰고, 지울 때 원본은 남긴다 */
-const SHARED = new Set<THREE.Material>([METAL, KNOB, GLASS, LEAF, LEAF_DARK, SHADE]);
+const SHARED = new Set<THREE.Material>([METAL, KNOB, GLASS, LEAF, LEAF_DARK, SHADE, WOOD, CLEAR]);
 
 /** 바닥 기준 원기둥 (반지름 r, 높이 h) */
 function cylinder(parent: THREE.Object3D, mat: THREE.Material, r: number, h: number, x: number, y0: number, z: number) {
@@ -258,6 +267,27 @@ const builders: Record<ShapeKind, (g: THREE.Group, W: number, D: number, H: numb
 
   fridge: buildFridge,
   microwave: buildMicrowave,
+
+  // 흰 틀 + 반투명 서랍 3칸 + 나무 상판 (수납 케이스)
+  plasticDrawers(g, W, D, H, p) {
+    const top = 2;
+    const base = 2.5;
+    const post = 2.5;
+    box(g, WOOD, W, top, D, 0, H - top, 0);
+    box(g, p.main, W, base, D, 0, 0, 0);
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) box(g, p.main, post, H - top - base, post, sx * (W / 2 - post / 2), base, sz * (D / 2 - post / 2));
+    }
+    const n = 3;
+    const dh = (H - top - base) / n;
+    for (let i = 0; i < n; i++) {
+      const y0 = base + i * dh;
+      const body = box(g, CLEAR, W - post * 2 - 0.5, dh - 1.2, D - 2, 0, y0 + 0.6, 0.5);
+      body.castShadow = false;
+      box(g, p.main, W - post * 2, 1.2, 1.2, 0, y0 + dh - 1.2, D / 2 - 0.6); // 서랍 앞 테두리
+      box(g, p.main, W - 1, 1, D, 0, y0 + dh - 1, 0); // 칸 사이 레일
+    }
+  },
 
   // 러그: 테두리(짙은 색) 위에 안쪽 면
   rug(g, W, D, _H, p) {

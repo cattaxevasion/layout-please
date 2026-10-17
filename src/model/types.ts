@@ -122,7 +122,8 @@ export type ShapeKind =
   | 'rug'
   | 'plant'
   | 'floorLamp'
-  | 'tv';
+  | 'tv'
+  | 'plasticDrawers';
 
 export interface Furniture {
   id: Id;
