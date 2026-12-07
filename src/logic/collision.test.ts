@@ -181,3 +181,31 @@ describe('러그와 올려놓기', () => {
     expect(checkLayout(testHouse(), [drawers, low]).get('tv')).toEqual([{ type: 'overlap', otherId: 'drawers' }]);
   });
 });
+
+describe('의자를 책상 밑으로 밀어 넣기', () => {
+  // 방(300×200) 안, 문이 열리는 자리(왼쪽 위) 밖
+  const desk = { ...f('desk', 220, 110, 120, 70), shape: 'standingDesk' as const, height: 72 };
+  const chair = { ...f('chair', 220, 135, 67, 67), shape: 'officeChair' as const, height: 125 };
+
+  it('스탠딩 책상과 메쉬 의자는 겹쳐도 충돌이 아니다', () => {
+    expect(checkLayout(testHouse(), [desk, chair]).size).toBe(0);
+  });
+
+  it('식탁과 일반 의자도 같다', () => {
+    const table = { ...desk, shape: 'diningTable' as const };
+    const plain = { ...chair, shape: 'chair' as const, height: 85 };
+    expect(checkLayout(testHouse(), [table, plain]).size).toBe(0);
+  });
+
+  it('로우 테이블처럼 낮은 테이블 밑으로는 못 넣는다', () => {
+    const low = { ...desk, shape: 'diningTable' as const, height: 35 };
+    expect(checkLayout(testHouse(), [low, chair]).get('chair')).toEqual([{ type: 'overlap', otherId: 'desk' }]);
+  });
+
+  it('의자끼리, 책상과 다른 가구는 그대로 충돌', () => {
+    const box = { ...f('box', 220, 135, 40, 40), height: 40 };
+    expect(checkLayout(testHouse(), [desk, box]).get('box')).toEqual([{ type: 'overlap', otherId: 'desk' }]);
+    const chair2 = { ...chair, id: 'chair2', x: 240 };
+    expect(checkLayout(testHouse(), [chair, chair2]).size).toBe(2);
+  });
+});

@@ -23,6 +23,18 @@ const boxesTouch = (a: Aabb, b: Aabb) =>
 /** 러그처럼 바닥에 깔려 위에 다른 가구를 놓아도 되는 것 */
 export const isFlat = (f: Pick<Furniture, 'shape'>) => f.shape === 'rug';
 
+const CHAIRS = new Set<Furniture['shape']>(['chair', 'officeChair']);
+const TABLES = new Set<Furniture['shape']>(['desk', 'standingDesk', 'diningTable']);
+/** 이 높이 이상인 책상·식탁 밑으로는 의자를 밀어 넣을 수 있다 (로우 테이블은 제외) */
+const TUCK_MIN_TABLE_HEIGHT = 60;
+
+/** 의자를 책상·식탁 밑으로 밀어 넣은 경우: 겹쳐 있어도 충돌로 보지 않는다 */
+export function tucksUnder(a: Pick<Furniture, 'shape' | 'height'>, b: Pick<Furniture, 'shape' | 'height'>): boolean {
+  const pair = (chair: typeof a, table: typeof a) =>
+    CHAIRS.has(chair.shape) && TABLES.has(table.shape) && table.height >= TUCK_MIN_TABLE_HEIGHT;
+  return pair(a, b) || pair(b, a);
+}
+
 /** f가 [y0, y1] 높이 구간과 겹치는지 (서랍장 위에 올린 TV는 서랍장과 겹치지 않는다) */
 function verticalOverlap(f: Furniture, y0: number, y1: number) {
   const a0 = f.elevation ?? 0;
@@ -128,6 +140,7 @@ export function createCollisionChecker() {
     const v =
       !isFlat(a) &&
       !isFlat(b) &&
+      !tucksUnder(a, b) &&
       verticalOverlap(a, b.elevation ?? 0, (b.elevation ?? 0) + b.height) &&
       boxesTouch(sa.box, sb.box) &&
       convexOverlap(sa.poly, sb.poly);
